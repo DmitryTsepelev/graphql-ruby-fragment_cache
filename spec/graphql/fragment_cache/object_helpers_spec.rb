@@ -641,6 +641,54 @@ describe "#cache_fragment" do
     end
   end
 
+  describe "false caching" do
+    let(:schema) do
+      build_schema do
+        query(
+          Class.new(Types::Query) {
+            field :untitled, GraphQL::Types::Boolean, null: false do
+              argument :id, GraphQL::Types::ID, required: true
+            end
+
+            def untitled(id:)
+              cache_fragment { Post.find(id).title.empty? }
+            end
+          }
+        )
+      end
+    end
+
+    let(:id) { 1 }
+    let(:variables) { {id: id} }
+
+    let(:query) do
+      <<~GQL
+        query getUntitled($id: ID!) {
+          untitled(id: $id)
+        }
+      GQL
+    end
+
+    let!(:post) { Post.create(id: id, title: "object test") }
+
+    before do
+      # warmup cache
+      execute_query
+      # make object dirty
+      post.title = ""
+    end
+
+    it "returns cached false" do
+      expect(execute_query.dig("data", "untitled")).to eq(false)
+    end
+
+    it "not calls resolver method" do
+      allow(::Post).to receive(:find).and_call_original
+      execute_query
+      expect(::Post).not_to have_received(:find)
+    end
+  end
+
   context "context caching" do
     let(:resolver) do
       ->(id:) do
