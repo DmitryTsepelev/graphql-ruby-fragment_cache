@@ -29,7 +29,7 @@ module GraphQL
 
           cached = @lazy_state[:resolved_fragments][@fragment]
 
-          if cached
+          unless cached.nil?
             return (cached == Fragment::NIL_IN_CACHE) ? nil : GraphQL::Execution::Interpreter::RawValue.new(cached)
           end
 
