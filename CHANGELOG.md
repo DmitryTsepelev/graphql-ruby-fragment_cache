@@ -2,6 +2,8 @@
 
 ## master
 
+- [PR#145](https://github.com/DmitryTsepelev/graphql-ruby-fragment_cache/pull/145) Fix cached false values being treated as cache misses ([@yskttm][])
+
 ## 1.22.3 (2026-11-07)
 
 - [PR#144](https://github.com/DmitryTsepelev/graphql-ruby-fragment_cache/pull/144) Fix SystemStackError when cache_fragment is used inside a mutation
@@ -235,3 +237,4 @@
 [@mgruner]: https://github.com/mgruner
 [@gsdean]: https://github.com/gsdean
 [@LRFalk01]: https://github.com/LRFalk01
+[@yskttm]: https://github.com/yskttm
