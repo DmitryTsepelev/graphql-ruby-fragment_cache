@@ -47,8 +47,22 @@ module GraphQL
 
       refine ::GraphQL::Execution::Lookahead do
         def selection_with_alias(name, **)
-          return selection(name, **) if selects?(name, **)
-          alias_selection(name, **)
+          aliased = alias_selection(name, **)
+          return aliased if aliased.selected?
+
+          unaliased_selection(name, **)
+        end
+
+        def unaliased_selection(name, **)
+          lookahead = selection(name, **)
+          return lookahead unless lookahead.selected?
+
+          ::GraphQL::Execution::Lookahead.new(
+            query: @query,
+            ast_nodes: lookahead.ast_nodes.reject(&:alias),
+            field: lookahead.field,
+            owner_type: lookahead.owner_type
+          )
         end
       end
     })
