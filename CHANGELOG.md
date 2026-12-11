@@ -2,6 +2,7 @@
 
 ## master
 
+- [PR#146](https://github.com/DmitryTsepelev/graphql-ruby-fragment_cache/pull/146) Fix cache poisoning when a cached field has an aliased sibling of the same name; clear the fragment cache after upgrading if it could have been poisoned ([@DmitryTsepelev][])
 - [PR#145](https://github.com/DmitryTsepelev/graphql-ruby-fragment_cache/pull/145) Fix cached false values being treated as cache misses ([@yskttm][])
 
 ## 1.22.3 (2026-11-07)
