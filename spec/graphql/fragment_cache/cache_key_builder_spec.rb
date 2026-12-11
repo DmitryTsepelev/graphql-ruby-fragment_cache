@@ -99,6 +99,31 @@ describe GraphQL::FragmentCache::CacheKeyBuilder do
     specify { is_expected.to eq "graphql/cachedPost/schema_key-cachedPost(id:#{id})[postId:id.title.author[authorId:id.name]]" }
   end
 
+  context "when an aliased sibling of the cached field comes first" do
+    let(:query) do
+      <<~GQL
+        query GetPosts {
+          first: cachedPost(id: 1) {
+            id
+          }
+          cachedPost(id: 2) {
+            title
+          }
+        }
+      GQL
+    end
+
+    let(:variables) { {} }
+
+    specify { is_expected.to eq "graphql/cachedPost/schema_key-cachedPost(id:2)[title]" }
+
+    context "when path points to the aliased field" do
+      let(:path) { ["first"] }
+
+      specify { is_expected.to eq "graphql/cachedPost/schema_key-cachedPost(id:1)[id]" }
+    end
+  end
+
   context "when argument is input" do
     let(:query) do
       <<~GQL

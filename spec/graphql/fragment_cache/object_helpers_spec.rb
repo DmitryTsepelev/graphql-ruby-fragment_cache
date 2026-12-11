@@ -343,6 +343,64 @@ describe "#cache_fragment" do
           })
         end
       end
+
+      context "when aliased sibling precedes unaliased field" do
+        let(:query) do
+          <<~GQL
+            query getPost($id: ID!) {
+              post(id: $id) {
+                id
+                title
+              }
+            }
+          GQL
+        end
+
+        let(:query_with_aliased_sibling) do
+          <<~GQL
+            query getPosts($id: ID!, $anotherId: ID!) {
+              postById: post(id: $id) {
+                id
+                title
+              }
+              post(id: $anotherId) {
+                id
+                title
+              }
+            }
+          GQL
+        end
+
+        let(:resolver) do
+          ->(id:) do
+            cache_fragment { Post.find(id) }
+          end
+        end
+
+        let(:variables) { {id: 1} }
+
+        let!(:post2) { Post.create(id: 2, title: "another test") }
+
+        before { GraphQL::FragmentCache.cache_store.clear }
+
+        it "does not store unaliased field under the key of aliased sibling" do
+          execute_query(query_with_aliased_sibling, variables: {id: 1, another_id: 2})
+
+          expect(execute_query.dig("data", "post")).to eq({
+            "id" => "1",
+            "title" => "new object test"
+          })
+        end
+
+        it "does not read unaliased field from the key of aliased sibling" do
+          execute_query
+
+          expect(execute_query(query_with_aliased_sibling, variables: {id: 1, another_id: 2}).dig("data", "post")).to eq({
+            "id" => "2",
+            "title" => "another test"
+          })
+        end
+      end
     end
 
     context "when selection aliases are used" do
